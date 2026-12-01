@@ -2,9 +2,17 @@
 
 Sneak Peak is a Windows 11 File Explorer thumbnail extension and quick preview viewer for Adobe Photoshop (PSD and PSB), PDF, and PDF-compatible Adobe Illustrator (AI) files. Identify each design by its app icon in the lower-right corner, or open a larger preview in the standalone viewer.
 
-**Status** · Working Windows prototype. The images below show the proposed UI for the installer and viewer. A packaged installer is still in development.
+## Download for Windows 11 (64-bit)
 
-## What works
+**[Download SneakPeak-Setup.exe](https://github.com/amirmhmdart/sneak-peak/releases/latest/download/SneakPeak-Setup.exe)** · [Release notes and SHA-256](https://github.com/amirmhmdart/sneak-peak/releases/tag/v0.2.0)
+
+1. Run the setup and choose an installation folder. The default is `%LOCALAPPDATA%\Programs\Sneak Peak`.
+2. Keep **Show thumbnails in File Explorer** selected to enable Explorer previews. A desktop shortcut is optional.
+3. Open **Sneak Peak** from the Start Menu. Choose a folder and press **Space** on a file to preview it.
+
+To uninstall, go to **Settings → Apps → Installed apps → Sneak Peak → Uninstall**.
+
+## Supported formats
 
 | Format | File Explorer | Standalone viewer |
 | --- | --- | --- |
@@ -15,7 +23,9 @@ Sneak Peak is a Windows 11 File Explorer thumbnail extension and quick preview v
 
 The viewer opens the selected file with **Space**. Use **← / →** to switch files and **Esc** to close the preview.
 
-## Design direction
+## Product design concepts
+
+These mockups show the proposed visual direction for the installer and viewer. The downloadable release uses the standard Windows setup wizard and the current viewer.
 
 ### Installer concept
 
@@ -25,7 +35,7 @@ The viewer opens the selected file with **Space**. Use **← / →** to switch f
 
 ![Proposed Sneak Peak viewer with a thumbnail list and a large creative-file preview](viewer-concept.jpg)
 
-## Try the prototype
+## Run the viewer from source
 
 Use **Windows PowerShell 5.1 (64-bit)** on Windows 11. Run the following from the repository folder:
 
