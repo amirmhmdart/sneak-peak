@@ -1,0 +1,137 @@
+param([switch]$Disable, [string]$RefreshFolder)
+
+$ErrorActionPreference = 'Stop'
+$appId = '{C9E77EB5-36F3-4EE5-9053-42C497E3644D}'
+$previousIds = '{55650637-B1C1-408D-976C-E39ADEB6BCD7}', '{FFDDF253-03AC-4CF6-9E8D-74A4C6A680D5}', '{018479DA-26B2-43C8-806B-4C956684C324}', '{3083D11A-4DC4-4576-9E02-E94319853C47}', '{3A77AA97-6592-43BA-A101-36FB50E79C78}', '{44C2E25C-3A6A-4C13-AF03-69EB562B2FCA}', '{89B203A9-0ECD-4BF3-AB99-F6C08AF0277B}', '{30862935-E919-4776-BA30-233D2C94E8B4}', '{F508AC3F-118E-48F5-904E-C68E4824A766}', '{FB047398-A54F-47D0-8A9B-ACD711B292F8}', '{CD16F833-4B8A-42D2-8C4B-098971CB01CF}'
+$thumbnailId = '{E357FCCD-A995-4576-B01F-234630154E96}'
+$providers = @{
+    '.psd' = @{ Id = '{419B4F41-2ADA-468F-B52A-749B97D55040}'; Class = 'PsdThumbnail' }
+    '.psb' = @{ Id = '{793323E0-5221-446A-8A7E-CBB54C9C16AD}'; Class = 'PsbThumbnail' }
+    '.pdf' = @{ Id = '{7D36CB42-046E-4260-B75B-21B41194D0A4}'; Class = 'PdfFileThumbnail' }
+    '.ai'  = @{ Id = '{C16D2D88-BB74-485A-A662-BF3E1804A205}'; Class = 'IllustratorThumbnail' }
+}
+$previousIds += @($providers.Values | ForEach-Object Id)
+$classId = '{F2CB7029-1389-4AD7-AC34-E313C0565F27}'
+foreach ($provider in $providers.Values) {
+    $provider.Id = $classId
+    $provider.Class = 'SneakPeekThumbnail'
+}
+$ownedIds = @($classId) + $previousIds
+$assemblyPath = Join-Path $PSScriptRoot 'shell\v6\SneakPeekNativeOverlay.dll'
+$overlayPath = "$assemblyPath,0"
+$classes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes')
+
+function Set-Registration([string]$Path, [string]$Name, [string]$Value) {
+    $key = $classes.CreateSubKey($Path)
+    try { $key.SetValue($Name, $Value) }
+    finally { $key.Dispose() }
+}
+
+function Get-Registration([Microsoft.Win32.RegistryKey]$Root, [string]$Path) {
+    $key = $Root.OpenSubKey($Path)
+    if ($key) {
+        try { $key.GetValue('') }
+        finally { $key.Dispose() }
+    }
+}
+
+function Set-PhotoshopOverlay {
+    foreach ($extension in '.psd', '.psb') {
+        $choiceKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$extension\UserChoice"
+        $choice = (Get-ItemProperty -LiteralPath $choiceKey -ErrorAction SilentlyContinue).ProgId
+        $fallback = Get-Registration ([Microsoft.Win32.Registry]::ClassesRoot) $extension
+        foreach ($association in @($extension, $choice, $fallback) | Where-Object { $_ } | Select-Object -Unique) {
+            $merged = [Microsoft.Win32.Registry]::ClassesRoot.OpenSubKey($association)
+            $current = $null
+            if ($merged) {
+                try { $current = $merged.GetValue('TypeOverlay', $null) }
+                finally { $merged.Dispose() }
+            }
+            if ($Disable) {
+                $key = $classes.OpenSubKey($association, $true)
+                if ($key) {
+                    try {
+                        if ($key.GetValue('TypeOverlay') -eq $overlayPath) { $key.DeleteValue('TypeOverlay') }
+                    } finally { $key.Dispose() }
+                }
+            } elseif ($null -eq $current) {
+                Set-Registration $association 'TypeOverlay' $overlayPath
+            }
+        }
+    }
+}
+
+try {
+    if ($Disable) {
+        foreach ($extension in $providers.Keys) {
+            $path = "$extension\ShellEx\$thumbnailId"
+            if ((Get-Registration $classes $path) -in $ownedIds) {
+                $key = $classes.OpenSubKey($path, $true)
+                try { $key.DeleteValue('', $false) }
+                finally { $key.Dispose() }
+                $classes.DeleteSubKey($path, $false)
+            }
+        }
+        foreach ($provider in $providers.Values) {
+            $classes.DeleteSubKeyTree("CLSID\$($provider.Id)", $false)
+        }
+        $classes.DeleteSubKeyTree("AppID\$appId", $false)
+    } else {
+        foreach ($extension in $providers.Keys) {
+            $path = "$extension\ShellEx\$thumbnailId"
+            $existing = Get-Registration ([Microsoft.Win32.Registry]::ClassesRoot) $path
+            if ($existing -and $existing -notin $ownedIds) {
+                throw "Another thumbnail provider is registered for $extension."
+            }
+        }
+        $assemblyName = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath)
+        Set-Registration "AppID\$appId" '' 'Sneak Peek Thumbnail Provider'
+        Set-Registration "AppID\$appId" 'DllSurrogate' ''
+        foreach ($extension in $providers.Keys) {
+            $provider = $providers[$extension]
+            $classId = $provider.Id
+            $server = "CLSID\$classId\InprocServer32"
+            Set-Registration "CLSID\$classId" '' "Sneak Peek $extension Thumbnail Provider"
+            Set-Registration "CLSID\$classId" 'AppID' $appId
+            Set-Registration $server '' 'mscoree.dll'
+            Set-Registration $server 'ThreadingModel' 'Both'
+            foreach ($key in $server, "$server\1.0.0.0") {
+                Set-Registration $key 'Class' $provider.Class
+                Set-Registration $key 'Assembly' $assemblyName.FullName
+                Set-Registration $key 'RuntimeVersion' 'v4.0.30319'
+                Set-Registration $key 'CodeBase' ([uri]::new($assemblyPath).AbsoluteUri)
+            }
+            Set-Registration "$extension\ShellEx\$thumbnailId" '' $classId
+        }
+    }
+    foreach ($id in $previousIds) {
+        $classes.DeleteSubKeyTree("CLSID\$id", $false)
+        $classes.DeleteSubKeyTree("AppID\$id", $false)
+    }
+    Set-PhotoshopOverlay
+} finally { $classes.Dispose() }
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class SneakPeekShellChange
+{
+    [DllImport("shell32.dll")]
+    public static extern void SHChangeNotify(uint eventId, uint flags, IntPtr first, IntPtr second);
+
+    public static void RefreshFile(string path)
+    {
+        IntPtr name = Marshal.StringToHGlobalUni(path);
+        try { SHChangeNotify(0x00002000, 0x1005, name, IntPtr.Zero); }
+        finally { Marshal.FreeHGlobal(name); }
+    }
+}
+'@
+[SneakPeekShellChange]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+if ($RefreshFolder) {
+    Get-ChildItem -LiteralPath $RefreshFolder -File -Recurse |
+        Where-Object { $providers.ContainsKey($_.Extension) } |
+        ForEach-Object { [SneakPeekShellChange]::RefreshFile($_.FullName) }
+}
+if ($Disable) { 'Sneak Peak thumbnails disabled.' }
+else { 'Sneak Peak thumbnails enabled for PSD, PSB, PDF, and PDF-compatible AI.' }
