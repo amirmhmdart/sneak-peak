@@ -1,10 +1,12 @@
 # Sneak Peak — PSD, AI & PDF Thumbnails for Windows
 
+![Sneak Peak — PSD, AI & PDF thumbnails for Windows](sneak-peak-cover.jpg)
+
+**[Download for Windows 11 (64-bit)](https://github.com/amirmhmdart/sneak-peak/releases/latest/download/SneakPeak-Setup.exe)** · [Latest release](https://github.com/amirmhmdart/sneak-peak/releases/latest) · [Supported formats](#supported-formats) · [Design concepts](#product-design-concepts)
+
 Sneak Peak is a Windows 11 File Explorer thumbnail extension and quick preview viewer for Adobe Photoshop (PSD and PSB), PDF, and PDF-compatible Adobe Illustrator (AI) files. Identify each design by its app icon in the lower-right corner, or open a larger preview in the standalone viewer.
 
-## Download for Windows 11 (64-bit)
-
-**[Download SneakPeak-Setup.exe](https://github.com/amirmhmdart/sneak-peak/releases/latest/download/SneakPeak-Setup.exe)** · [Release notes and SHA-256](https://github.com/amirmhmdart/sneak-peak/releases/tag/v0.2.0)
+## Install on Windows 11
 
 1. Run the setup and choose an installation folder. The default is `%LOCALAPPDATA%\Programs\Sneak Peak`.
 2. Keep **Show thumbnails in File Explorer** selected to enable Explorer previews. A desktop shortcut is optional.
