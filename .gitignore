@@ -1,4 +1,6 @@
 shell/
+release/
 preview-samples/
+_backup-*/
 *.exe
 *.dll

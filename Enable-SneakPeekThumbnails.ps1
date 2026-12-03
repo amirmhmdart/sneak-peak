@@ -1,4 +1,4 @@
-param([switch]$Disable, [string]$RefreshFolder)
+param([switch]$Disable, [switch]$IfRegisteredHere, [switch]$Status, [switch]$Repair, [string]$RefreshFolder)
 
 $ErrorActionPreference = 'Stop'
 $appId = '{C9E77EB5-36F3-4EE5-9053-42C497E3644D}'
@@ -17,9 +17,87 @@ foreach ($provider in $providers.Values) {
     $provider.Class = 'SneakPeekThumbnail'
 }
 $ownedIds = @($classId) + $previousIds
-$assemblyPath = Join-Path $PSScriptRoot 'shell\v6\SneakPeekNativeOverlay.dll'
+$legacyAssemblyPath = Join-Path $PSScriptRoot 'shell\v6\SneakPeekNativeOverlay.dll'
+$previousAssemblyPath = Join-Path $PSScriptRoot 'shell\v7\SneakPeekNativeOverlay-0.3.1.dll'
+$priorAssemblyPath = Join-Path $PSScriptRoot 'shell\v8\SneakPeekNativeOverlay-0.3.2.dll'
+$versionedAssemblyPath = Join-Path $PSScriptRoot 'shell\v9\SneakPeekNativeOverlay-0.4.0.dll'
+$assemblyPath = if (Test-Path -LiteralPath $versionedAssemblyPath -PathType Leaf) { $versionedAssemblyPath }
+else { $legacyAssemblyPath }
+$assemblyUri = [uri]::new($assemblyPath)
+$codeBase = $assemblyUri.GetComponents([UriComponents]::AbsoluteUri, [UriFormat]::SafeUnescaped)
 $overlayPath = "$assemblyPath,0"
+$explorerSettings = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+if ($Status) {
+    # Read-only. Ready and Message keep their old meaning; Checks lists each part for the Health page.
+    $registeredExtensions = @(foreach ($extension in $providers.Keys) {
+        $key = [Microsoft.Win32.Registry]::ClassesRoot.OpenSubKey("$extension\ShellEx\$thumbnailId")
+        if ($key) {
+            try { if ($key.GetValue('') -eq $classId) { $extension } }
+            finally { $key.Dispose() }
+        }
+    })
+    $missing = @($providers.Keys | Where-Object { $_ -notin $registeredExtensions } | Sort-Object)
+    $formatsReady = -not $missing.Count
+
+    $registration = Get-ItemProperty -LiteralPath "Registry::HKEY_CLASSES_ROOT\CLSID\$classId\InprocServer32" -ErrorAction SilentlyContinue
+    $registeredUri = $null
+    $providerFound = [uri]::TryCreate($registration.CodeBase, [UriKind]::Absolute, [ref]$registeredUri) -and
+        $registeredUri.IsFile -and (Test-Path -LiteralPath $registeredUri.LocalPath -PathType Leaf)
+    $providerLoads = $false
+    if ($providerFound) {
+        try {
+            $instance = [Activator]::CreateInstance([type]::GetTypeFromCLSID([guid]$classId))
+            if ([Runtime.InteropServices.Marshal]::IsComObject($instance)) {
+                $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($instance)
+            }
+            $providerLoads = $true
+        } catch { }
+    }
+    $iconsOnly = (Get-ItemProperty -LiteralPath $explorerSettings -Name IconsOnly -ErrorAction SilentlyContinue).IconsOnly -eq 1
+
+    $checks = @(
+        [pscustomobject]@{
+            Name = 'Windows thumbnail setting'; Ok = -not $iconsOnly
+            Detail = if ($iconsOnly) { 'Explorer is set to always show icons, never thumbnails.' } else { 'Explorer shows thumbnails.' }
+        }
+        [pscustomobject]@{
+            Name = 'Thumbnail provider'; Ok = $providerFound -and $providerLoads
+            Detail = if (-not $providerFound) { 'Explorer cannot find the thumbnail provider.' }
+                elseif (-not $providerLoads) { 'Windows could not load the thumbnail provider.' }
+                else { 'Registered and loading correctly.' }
+        }
+        [pscustomobject]@{
+            Name = 'Supported formats'; Ok = $formatsReady
+            Detail = if ($formatsReady) { 'PSD, PSB, PDF and AI' } else { 'Not registered for ' + ($missing -join ', ') }
+        }
+    )
+
+    $message = if (-not $formatsReady) { 'Explorer integration is disabled or incomplete.' }
+        elseif (-not $providerFound) { 'Explorer cannot find the thumbnail provider.' }
+        else {
+            $problems = @()
+            if ($iconsOnly) { $problems += 'Explorer is set to show icons only.' }
+            if (-not $providerLoads) { $problems += 'Windows could not load the thumbnail provider.' }
+            if ($problems.Count) { $problems -join ' ' } else { 'Explorer thumbnails are enabled.' }
+        }
+    $ready = $formatsReady -and $providerFound -and $providerLoads -and -not $iconsOnly
+    return [pscustomobject]@{ Ready = $ready; Message = $message; Checks = $checks }
+}
 $classes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes')
+if ($Disable -and $IfRegisteredHere) {
+    $registered = $classes.OpenSubKey("CLSID\$classId\InprocServer32")
+    $registeredLocation = $null
+    if ($registered) {
+        try { $registeredLocation = $registered.GetValue('CodeBase') }
+        finally { $registered.Dispose() }
+    }
+    $registeredUri = $null
+    if (-not [uri]::TryCreate($registeredLocation, [UriKind]::Absolute, [ref]$registeredUri) -or
+        -not $registeredUri.IsFile -or $registeredUri.LocalPath -notin $versionedAssemblyPath,$priorAssemblyPath,$previousAssemblyPath,$legacyAssemblyPath) {
+        $classes.Dispose()
+        return
+    }
+}
 
 function Set-Registration([string]$Path, [string]$Name, [string]$Value) {
     $key = $classes.CreateSubKey($Path)
@@ -51,10 +129,15 @@ function Set-PhotoshopOverlay {
                 $key = $classes.OpenSubKey($association, $true)
                 if ($key) {
                     try {
-                        if ($key.GetValue('TypeOverlay') -eq $overlayPath) { $key.DeleteValue('TypeOverlay') }
+                        if ($key.GetValue('TypeOverlay') -in "$versionedAssemblyPath,0","$priorAssemblyPath,0","$previousAssemblyPath,0","$legacyAssemblyPath,0") {
+                            $key.DeleteValue('TypeOverlay')
+                        }
                     } finally { $key.Dispose() }
                 }
-            } elseif ($null -eq $current) {
+            } elseif ($null -eq $current -or $current -like '*\shell\v6\SneakPeekNativeOverlay.dll,0' -or
+                $current -like '*\shell\v7\SneakPeekNativeOverlay-0.3.1.dll,0' -or
+                $current -like '*\shell\v8\SneakPeekNativeOverlay-0.3.2.dll,0' -or
+                $current -like '*\shell\v9\SneakPeekNativeOverlay-0.4.0.dll,0') {
                 Set-Registration $association 'TypeOverlay' $overlayPath
             }
         }
@@ -99,7 +182,7 @@ try {
                 Set-Registration $key 'Class' $provider.Class
                 Set-Registration $key 'Assembly' $assemblyName.FullName
                 Set-Registration $key 'RuntimeVersion' 'v4.0.30319'
-                Set-Registration $key 'CodeBase' ([uri]::new($assemblyPath).AbsoluteUri)
+                Set-Registration $key 'CodeBase' $codeBase
             }
             Set-Registration "$extension\ShellEx\$thumbnailId" '' $classId
         }
@@ -111,6 +194,7 @@ try {
     Set-PhotoshopOverlay
 } finally { $classes.Dispose() }
 
+if (-not ('SneakPeekShellChange' -as [type])) {
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -127,6 +211,11 @@ public static class SneakPeekShellChange
     }
 }
 '@
+}
+if ($Repair -and -not $Disable -and (Get-ItemProperty -LiteralPath $explorerSettings -Name IconsOnly -ErrorAction SilentlyContinue).IconsOnly -eq 1) {
+    Set-ItemProperty -LiteralPath $explorerSettings -Name IconsOnly -Value 0
+    [SneakPeekShellChange]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+}
 [SneakPeekShellChange]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
 if ($RefreshFolder) {
     Get-ChildItem -LiteralPath $RefreshFolder -File -Recurse |

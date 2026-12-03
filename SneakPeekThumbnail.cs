@@ -120,7 +120,8 @@ public sealed class SneakPeekThumbnail : IInitializeWithStream, IThumbnailProvid
 
     private static byte[] ReadPhotoshopThumbnail(Stream stream)
     {
-        using (var reader = new BinaryReader(stream))
+        // leaveOpen: the caller rewinds this stream to read the composite when no thumbnail is embedded.
+        using (var reader = new BinaryReader(stream, System.Text.Encoding.ASCII, true))
         {
             if (Read32(reader) != 0x38425053) throw new InvalidDataException();
             int version = Read16(reader);

@@ -65,12 +65,13 @@ function Get-PsdThumbnail([string]$Path) {
     }
 }
 
-function Save-PdfThumbnail([string]$Path, [string]$Destination, [uint32]$Edge = 480) {
+function Save-PdfThumbnail([string]$Path, [string]$Destination, [uint32]$Edge = 480, [uint32]$PageIndex = 0, $PageCount) {
     $inputStream = [IO.File]::OpenRead($Path)
     try {
         $randomAccess = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($inputStream)
         $pdf = Wait-Operation ([Windows.Data.Pdf.PdfDocument]::LoadFromStreamAsync($randomAccess)) ([Windows.Data.Pdf.PdfDocument])
-        $page = $pdf.GetPage(0)
+        if ($PageCount) { $PageCount.Value = $pdf.PageCount }
+        $page = $pdf.GetPage($PageIndex)
         $buffer = [Windows.Storage.Streams.InMemoryRandomAccessStream]::new()
         try {
             $options = [Windows.Data.Pdf.PdfPageRenderOptions]::new()
