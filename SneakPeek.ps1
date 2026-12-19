@@ -3,7 +3,7 @@ param(
     [switch]$SmokeTest,
     [switch]$Startup,
     [string]$InstalledExecutable,
-    [string]$Version = '0.4.0',
+    [string]$Version = '0.4.1',
     [string]$UiSnapshotDirectory
 )
 
@@ -1710,7 +1710,27 @@ $minimizeBox.IsEnabled = [bool]$startBox.IsChecked
 Sync-PreferenceControls
 $thumbSlider.Value = [Math]::Max($thumbSlider.Minimum, [Math]::Min($thumbSlider.Maximum, $preferences.ThumbSize))
 foreach ($item in (UI 'SortOrder').Items) { if ($item.Content -eq $preferences.Sort) { $item.IsSelected = $true } }
+# On narrow windows, give the title bar's spare width to the folder button instead of centring the tabs.
+(UI 'TitleBar').Add_SizeChanged({
+    $narrow = (UI 'TitleBar').ActualWidth -lt 1180
+    (UI 'TitleBar').ColumnDefinitions[0].Width = if ($narrow) { [Windows.GridLength]::Auto } else { [Windows.GridLength]::new(1, 'Star') }
+})
 (UI 'VersionLabel').Text = "Version $Version"
+$explorerPreviewPath = Join-Path $PSScriptRoot 'ExplorerPreview.png'
+if (Test-Path -LiteralPath $explorerPreviewPath) {
+    try {
+        $explorerImage = [Windows.Media.Imaging.BitmapImage]::new()
+        $explorerImage.BeginInit()
+        $explorerImage.CacheOption = 'OnLoad'
+        $explorerImage.UriSource = [uri]::new($explorerPreviewPath)
+        $explorerImage.EndInit()
+        $explorerImage.Freeze()
+        $explorerBrush = [Windows.Media.ImageBrush]::new($explorerImage)
+        $explorerBrush.Stretch = 'UniformToFill'
+        (UI 'ExplorerPreview').Background = $explorerBrush
+        (UI 'ExplorerPreview').Visibility = 'Visible'
+    } catch { }
+}
 if (-not $UiSnapshotDirectory) { Set-Surface }
 
 $startBox.Add_Click({
@@ -2170,6 +2190,7 @@ if ($SmokeTest) {
         $null = [IO.Directory]::CreateDirectory($UiSnapshotDirectory)
         Update-Status
         Save-Snapshot 'Gallery'
+        Save-Snapshot 'Gallery-Narrow' 900 580
     }
     Show-Page Studio
     $content.UpdateLayout()

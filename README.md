@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="Sneak Peak: thumbnails for PSD, AI and PDF files in Windows 11 File Explorer, with a gallery of design files" width="100%">
+  <img src="docs/images/hero.png" alt="Sneak Peak: a Windows 11 folder where every PSD, AI and PDF file shows its artwork" width="100%">
 </p>
 
 <p align="center">
@@ -18,10 +18,10 @@
 
 ## Thumbnails where you already work
 
-Windows shows a blank icon for most creative files. Sneak Peak replaces it with the artwork itself, and a small app badge tells you at a glance whether it is a PSD, an AI or a PDF.
+Same folder, same files. Windows shows a generic icon for most creative files, so you open them one by one to find the right design. Sneak Peak puts the artwork itself on the file, with a small app badge for its type. There is nothing new to open: just use your folders as usual.
 
 <p align="center">
-  <img src="docs/images/explorer.png" alt="File Explorer showing artwork thumbnails for PSD, AI and PDF files, each with a Photoshop, Illustrator or Acrobat badge" width="100%">
+  <img src="docs/images/explorer.png" alt="The same Windows folder twice: generic file icons without Sneak Peak, and artwork thumbnails with it" width="100%">
 </p>
 
 - Works in every Explorer view, from medium icons to extra large, and in Open and Save dialogs.
@@ -31,7 +31,7 @@ Windows shows a blank icon for most creative files. Sneak Peak replaces it with 
 
 ## A studio for your design files
 
-Open a folder and every design inside it, subfolders included, is ready to browse. Press <kbd>Space</kbd> to look at one up close.
+Sneak Peak is also an app, for when you want a closer look. Open a folder and every design inside it, subfolders included, is ready to browse. Press <kbd>Space</kbd> to look at one up close.
 
 <p align="center">
   <img src="docs/images/studio.png" alt="Sneak Peak Studio view previewing a festival poster PSD with a filmstrip of files on the left" width="100%">
@@ -65,7 +65,7 @@ Press <kbd>I</kbd> for dimensions, page count, file size and location. From ther
 ## Settings that stay out of the way
 
 <p align="center">
-  <img src="docs/images/quick-and-health.png" alt="Quick settings drawer next to the Explorer Health page, which shows three passing checks" width="100%">
+  <img src="docs/images/quick-and-health.png" alt="Quick settings drawer next to the Explorer Health page, which shows an example Windows folder and three passing checks" width="100%">
 </p>
 
 **Quick settings** keeps the everyday switches one click away. **Explorer Health** checks that thumbnails are working, and **Repair Explorer** registers them again if something is missing. **Refresh folder** asks Explorer to redraw a folder's thumbnails.
@@ -95,7 +95,7 @@ Press <kbd>I</kbd> for dimensions, page count, file size and location. From ther
 
 ## Install
 
-1. Download **SneakPeak-Setup-0.4.0.exe** from the [latest release](https://github.com/amirmhmdart/sneak-peak/releases/latest).
+1. Download **SneakPeak-Setup-0.4.1.exe** from the [latest release](https://github.com/amirmhmdart/sneak-peak/releases/latest).
 2. Run it. Leave **Show PSD, PSB, PDF and compatible AI thumbnails in File Explorer** selected.
 3. Open any folder in File Explorer with a view that shows thumbnails, such as Large icons.
 
@@ -105,7 +105,13 @@ Run the same installer again to update, repair, or reset Sneak Peak. To remove i
 
 **Privacy.** Sneak Peak works entirely on your PC. It connects to the internet only when you click **Check for updates**, which reads this repository's latest release.
 
-## What's new in 0.4.0
+## What's new in 0.4.1
+
+- **Explorer Health** now shows an example of what your Windows folders look like with Sneak Peak.
+- **Fixed:** after an update, File Explorer could keep using the previous version's thumbnail provider until its background process closed.
+- **Fixed:** the folder button in the title bar was cut off for longer folder names.
+
+### 0.4.0
 
 - **Redesigned app** with a dark glass interface, a Studio view and a Gallery view.
 - **Folder sidebar, type filters, sorting and a thumbnail size slider.**
@@ -120,7 +126,7 @@ Run the same installer again to update, repair, or reset Sneak Peak. To remove i
 Use **Windows PowerShell 5.1 (64-bit)** on Windows 11. No other tools are needed for the app and the thumbnail provider.
 
 ```powershell
-# Build the File Explorer thumbnail provider into shell\v9
+# Build the File Explorer thumbnail provider into shell\v10
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-SneakPeak.ps1
 
 # Run the app
@@ -147,4 +153,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Instal
 | Explorer registration, repair and status, for the current user only | `Enable-SneakPeekThumbnails.ps1` |
 | Installer and launcher | `installer\`, `SneakPeakLauncher.cs` |
 
-<sub>The artwork in the screenshots was made for this README. Every brand shown in it is fictional.</sub>
+<sub>The Windows folder images are illustrations. The artwork was made for this README, and every brand shown in it is fictional.</sub>

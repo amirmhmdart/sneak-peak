@@ -3,7 +3,7 @@ param(
     [string]$Provider,
     [uint32]$Edge = 256
 )
-if (-not $Provider) { $Provider = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'shell\v9\SneakPeekNativeOverlay-0.4.0.dll' }
+if (-not $Provider) { $Provider = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'shell\v10\SneakPeekNativeOverlay-0.4.1.dll' }
 # Calls the thumbnail provider in-process the way Explorer does (IStream in, HBITMAP out),
 # without registering anything. Exits 1 if any PSD, PSB, PDF or AI file fails.
 $ErrorActionPreference = 'Stop'

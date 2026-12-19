@@ -1,5 +1,5 @@
 #define ProductName "Sneak Peak"
-#define ProductVersion "0.4.0"
+#define ProductVersion "0.4.1"
 
 [Setup]
 AppId={{63DAE199-2207-47C1-9A8B-F440EA760C26}
@@ -38,7 +38,8 @@ Source: "..\release\installed-app\SneakPeak.ico"; DestDir: "{app}"; Flags: ignor
 Source: "..\release\installed-app\SneakPeakWindow.xaml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\release\installed-app\*.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\release\installed-app\PsdComposite.cs"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\release\installed-app\shell\v9\SneakPeekNativeOverlay-0.4.0.dll"; DestDir: "{app}\shell\v9"; Flags: ignoreversion; Check: ProviderNeedsRepair
+Source: "..\release\installed-app\ExplorerPreview.png"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\release\installed-app\shell\v10\SneakPeekNativeOverlay-0.4.1.dll"; DestDir: "{app}\shell\v10"; Flags: ignoreversion; Check: ProviderNeedsRepair
 
 [Icons]
 Name: "{autoprograms}\Sneak Peak"; Filename: "{app}\SneakPeak.exe"; WorkingDir: "{app}"
@@ -65,7 +66,7 @@ function ProviderNeedsRepair: Boolean;
 var
   Provider: String;
 begin
-  Provider := ExpandConstant('{app}\shell\v9\SneakPeekNativeOverlay-0.4.0.dll');
+  Provider := ExpandConstant('{app}\shell\v10\SneakPeekNativeOverlay-0.4.1.dll');
   Result := True;
   if FileExists(Provider) then
   begin

@@ -20,7 +20,8 @@ $ownedIds = @($classId) + $previousIds
 $legacyAssemblyPath = Join-Path $PSScriptRoot 'shell\v6\SneakPeekNativeOverlay.dll'
 $previousAssemblyPath = Join-Path $PSScriptRoot 'shell\v7\SneakPeekNativeOverlay-0.3.1.dll'
 $priorAssemblyPath = Join-Path $PSScriptRoot 'shell\v8\SneakPeekNativeOverlay-0.3.2.dll'
-$versionedAssemblyPath = Join-Path $PSScriptRoot 'shell\v9\SneakPeekNativeOverlay-0.4.0.dll'
+$v9AssemblyPath = Join-Path $PSScriptRoot 'shell\v9\SneakPeekNativeOverlay-0.4.0.dll'
+$versionedAssemblyPath = Join-Path $PSScriptRoot 'shell\v10\SneakPeekNativeOverlay-0.4.1.dll'
 $assemblyPath = if (Test-Path -LiteralPath $versionedAssemblyPath -PathType Leaf) { $versionedAssemblyPath }
 else { $legacyAssemblyPath }
 $assemblyUri = [uri]::new($assemblyPath)
@@ -129,7 +130,7 @@ function Set-PhotoshopOverlay {
                 $key = $classes.OpenSubKey($association, $true)
                 if ($key) {
                     try {
-                        if ($key.GetValue('TypeOverlay') -in "$versionedAssemblyPath,0","$priorAssemblyPath,0","$previousAssemblyPath,0","$legacyAssemblyPath,0") {
+                        if ($key.GetValue('TypeOverlay') -in "$versionedAssemblyPath,0","$v9AssemblyPath,0","$priorAssemblyPath,0","$previousAssemblyPath,0","$legacyAssemblyPath,0") {
                             $key.DeleteValue('TypeOverlay')
                         }
                     } finally { $key.Dispose() }
@@ -137,7 +138,8 @@ function Set-PhotoshopOverlay {
             } elseif ($null -eq $current -or $current -like '*\shell\v6\SneakPeekNativeOverlay.dll,0' -or
                 $current -like '*\shell\v7\SneakPeekNativeOverlay-0.3.1.dll,0' -or
                 $current -like '*\shell\v8\SneakPeekNativeOverlay-0.3.2.dll,0' -or
-                $current -like '*\shell\v9\SneakPeekNativeOverlay-0.4.0.dll,0') {
+                $current -like '*\shell\v9\SneakPeekNativeOverlay-0.4.0.dll,0' -or
+                $current -like '*\shell\v10\SneakPeekNativeOverlay-0.4.1.dll,0') {
                 Set-Registration $association 'TypeOverlay' $overlayPath
             }
         }
@@ -193,6 +195,15 @@ try {
     }
     Set-PhotoshopOverlay
 } finally { $classes.Dispose() }
+
+# Thumbnail hosts keep the previous provider loaded after an update. Close the ones holding it; Windows starts new ones on demand.
+$session = (Get-Process -Id $PID).SessionId
+Get-CimInstance Win32_Process -Filter "Name='dllhost.exe' AND SessionId=$session" -ErrorAction SilentlyContinue | ForEach-Object {
+    $ownHost = $_.CommandLine -like "*$appId*"
+    $sharedHost = $_.CommandLine -like '*{AB8902B4-09CA-4BB6-B78D-A8F59079A8D5}*' -and
+        @((Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).Modules | Where-Object ModuleName -eq 'clr.dll').Count
+    if ($ownHost -or $sharedHost) { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
 
 if (-not ('SneakPeekShellChange' -as [type])) {
 Add-Type -TypeDefinition @'

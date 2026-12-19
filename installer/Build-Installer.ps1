@@ -6,7 +6,7 @@ $stage = Join-Path $root 'release\installed-app'
 $null = New-Item -ItemType Directory -Path $stage -Force
 $icon = Join-Path $stage 'SneakPeak.ico'
 & (Join-Path $PSScriptRoot 'New-SneakPeakIcon.ps1') -OutputPath $icon
-$assets = 'SneakPeek.ps1','SneakPeakWindow.xaml','DesignPreviews.ps1','PsdComposite.cs','Enable-SneakPeekThumbnails.ps1'
+$assets = 'SneakPeek.ps1','SneakPeakWindow.xaml','DesignPreviews.ps1','PsdComposite.cs','Enable-SneakPeekThumbnails.ps1','ExplorerPreview.png'
 foreach ($asset in $assets) {
     $target = Join-Path $stage $asset
     $null = New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force
@@ -14,7 +14,7 @@ foreach ($asset in $assets) {
 }
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $metadata = Join-Path $env:WINDIR 'System32\WinMetadata'
-$provider = Join-Path $stage 'shell\v9\SneakPeekNativeOverlay-0.4.0.dll'
+$provider = Join-Path $stage 'shell\v10\SneakPeekNativeOverlay-0.4.1.dll'
 $null = New-Item -ItemType Directory -Path (Split-Path -Parent $provider) -Force
 & $csc /nologo /target:library "/out:$provider" "/win32icon:$root\Photoshop.ico" `
     /r:System.Drawing.dll /r:System.Runtime.dll /r:System.Runtime.WindowsRuntime.dll `

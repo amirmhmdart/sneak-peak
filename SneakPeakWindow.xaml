@@ -564,7 +564,7 @@
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,16,0">
           <Viewbox Width="28" Height="28" Margin="0,0,10,0">
             <Canvas Width="256" Height="256">
               <Path Data="{StaticResource LogoBack}" Fill="#B7FF00"/>
@@ -580,26 +580,9 @@
             <RadioButton x:Name="GalleryNav" Style="{StaticResource Segment}" Tag="&#xE8A9;" Content="Gallery" GroupName="Nav" AutomationProperties.Name="Gallery"/>
           </StackPanel>
         </Border>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
-          <Button x:Name="FolderButton" Height="34" Padding="12,0" Margin="0,0,8,0" ToolTip="Choose a folder (Ctrl+O)" AutomationProperties.Name="Choose folder">
-            <Button.Template>
-              <ControlTemplate TargetType="Button">
-                <Border x:Name="Surface" Background="{DynamicResource Glass}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="17" Padding="{TemplateBinding Padding}">
-                  <ContentPresenter VerticalAlignment="Center"/>
-                </Border>
-                <ControlTemplate.Triggers>
-                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#99FFFFFF"/></Trigger>
-                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#B7FF00"/></Trigger>
-                </ControlTemplate.Triggers>
-              </ControlTemplate>
-            </Button.Template>
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Text="&#xE838;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="#B7FF00" VerticalAlignment="Center" Margin="0,0,8,0"/>
-              <TextBlock x:Name="FolderLabel" Text="Open folder" MaxWidth="170" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Button>
-          <Border x:Name="SearchBox" Style="{StaticResource Card}" CornerRadius="17" Height="34" Width="210" Margin="0,0,8,0">
+        <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+          <StackPanel x:Name="TitleActions" DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Border x:Name="SearchBox" Style="{StaticResource Card}" CornerRadius="17" Height="34" Width="180" Margin="0,0,8,0">
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="#C9CED3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -622,7 +605,25 @@
           <Button x:Name="MinimizeWindow" Style="{StaticResource ChromeButton}" Content="&#xE921;" AutomationProperties.Name="Minimize"/>
           <Button x:Name="MaximizeWindow" Style="{StaticResource ChromeButton}" Content="&#xE922;" AutomationProperties.Name="Maximize or restore"/>
           <Button x:Name="CloseWindow" Style="{StaticResource ChromeButton}" Tag="Close" Content="&#xE8BB;" AutomationProperties.Name="Close"/>
-        </StackPanel>
+          </StackPanel>
+          <Button x:Name="FolderButton" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True" Height="34" Padding="12,0" Margin="0,0,8,0" ToolTip="Choose a folder (Ctrl+O)" AutomationProperties.Name="Choose folder">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="Surface" Background="{DynamicResource Glass}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#99FFFFFF"/></Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#B7FF00"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+            <DockPanel>
+              <TextBlock Text="&#xE838;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="#B7FF00" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBlock x:Name="FolderLabel" Text="Open folder" MaxWidth="170" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Button>
+        </DockPanel>
       </Grid>
 
       <!-- Library: Studio and Gallery -->
@@ -873,6 +874,8 @@
                   <TextBlock Text="Thumbnails for PSD, PSB, PDF and PDF-compatible AI in File Explorer" Foreground="{StaticResource SubText}" Margin="0,2,0,0"/>
                 </StackPanel>
               </StackPanel>
+              <Border x:Name="ExplorerPreview" Height="226" CornerRadius="14" BorderBrush="{StaticResource Divider}" BorderThickness="1" Margin="0,0,0,14" Visibility="Collapsed"
+                      AutomationProperties.Name="Example of a Windows folder with Sneak Peak thumbnails"/>
               <Border Background="#33000000" BorderBrush="{StaticResource Divider}" BorderThickness="1" CornerRadius="14" Padding="6" Margin="0,0,0,22">
                 <ItemsControl x:Name="HealthChecks">
                   <ItemsControl.ItemTemplate>

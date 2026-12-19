@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Sneak Peak")]
 [assembly: AssemblyProduct("Sneak Peak")]
 [assembly: AssemblyDescription("Preview creative files and enable Windows Explorer thumbnails")]
-[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.4.1.0")]
 
 internal static class SneakPeakLauncher
 {
