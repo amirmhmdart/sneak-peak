@@ -68,7 +68,7 @@ Press <kbd>I</kbd> for dimensions, page count, file size and location. From ther
   <img src="docs/images/quick-and-health.png" alt="Quick settings drawer next to the Explorer Health page, which shows three passing checks" width="100%">
 </p>
 
-**Quick settings** keeps the everyday switches one click away. **Explorer Health** checks that thumbnails are working and fixes them in one click if another app takes over. **Refresh folder** asks Explorer to redraw a folder's thumbnails.
+**Quick settings** keeps the everyday switches one click away. **Explorer Health** checks that thumbnails are working, and **Repair Explorer** registers them again if something is missing. **Refresh folder** asks Explorer to redraw a folder's thumbnails.
 
 ## Supported formats
 
@@ -110,7 +110,7 @@ Run the same installer again to update, repair, or reset Sneak Peak. To remove i
 - **Redesigned app** with a dark glass interface, a Studio view and a Gallery view.
 - **Folder sidebar, type filters, sorting and a thumbnail size slider.**
 - **Details panel, multi-page PDF navigation, full screen and zoom up to 800%.**
-- **Explorer Health page** that checks the Windows setting, the provider and every format, and repairs them in one click.
+- **Explorer Health page** that checks the Windows setting, the provider and every format, with a button to repair the registration.
 - **Faster on large folders**: scanning runs in the background, and only on-screen thumbnails are loaded. Memory use has a fixed limit.
 - **Fixed:** File Explorer showed no thumbnail for PSD files saved without an embedded preview.
 - **Fixed:** garbled characters such as `â€”` in the interface.
